@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Sign In - Job Agent</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #0a0a0a;
+      color: #ffffff;
+      font-family: 'Inter', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+    }
+    
+    .logo {
+      font-size: 24px;
+      font-weight: 500;
+      letter-spacing: 8px;
+      margin-bottom: 50px;
+    }
+
+    .login-container {
+      width: 100%;
+      max-width: 320px;
+    }
+
+    .input-group {
+      margin-bottom: 24px;
+      position: relative;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 10px;
+      color: #666666;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+
+    .input-group input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid #222222;
+      color: #ffffff;
+      font-size: 14px;
+      padding: 8px 0;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .input-group input::placeholder {
+      color: #444444;
+    }
+
+    .input-group input:focus {
+      border-bottom: 1px solid #ffffff;
+    }
+
+    .btn-submit {
+      width: 100%;
+      background: #ffffff;
+      color: #000000;
+      border: none;
+      padding: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 4px;
+      cursor: pointer;
+      margin-top: 10px;
+      letter-spacing: 1px;
+      transition: background 0.2s;
+    }
+
+    .btn-submit:hover {
+      background: #e0e0e0;
+    }
+
+    .footer-links {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 12px;
+      color: #666666;
+    }
+
+    .footer-links a {
+      color: #ffffff;
+      text-decoration: none;
+      margin-left: 4px;
+    }
+
+    .footer-links p {
+      margin: 12px 0;
+    }
+
+    .error-msg {
+      color: #ef4444;
+      font-size: 12px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="logo">JOB AGENT</div>
+
+  <div class="login-container">
+    {% if error %}
+    <div class="error-msg">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST" action="/login">
+      <div class="input-group">
+        <label>EMAIL</label>
+        <input type="text" name="email" placeholder="your@email.com" required>
+      </div>
+
+      <div class="input-group">
+        <label>PASSWORD</label>
+        <input type="password" name="password" placeholder="••••••••" required>
+      </div>
+
+      <button type="submit" class="btn-submit">SIGN IN</button>
+    </form>
+
+    <div class="footer-links">
+      <p>Don't have an account? <a href="#">Register</a></p>
+      <p><a href="#" style="color: #666666;">Forgot password?</a></p>
+    </div>
+  </div>
+
+</body>
+</html>

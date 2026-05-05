@@ -1,0 +1,58 @@
+# Environments
+.env
+.venv
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Database
+database/*.db
+database/*.sqlite
+database/*.sqlite3
+database/*.db-journal
+
+# Logs
+logs/*.log
+logs/*.log.*
+logs/error.log
+logs/applications.log
+logs/mcp_server.log
+
+# Compiled Python files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Config and user-specific files
+config/settings.json
+resume/master_resume.json
+resume/generated/
+
+# Playwright/Browser state
+.playwright/
+browser_data/
+user_data_dir/
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IDEs and Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Temporary files
+scratch/
+tmp/
+*.tmp
+*.bak
+*.swp
+*~

@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Job Agent Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Inter', -apple-system, sans-serif; background: #000000; color: #ffffff; min-height: 100vh; -webkit-font-smoothing: antialiased; }
+  
+  /* Layout & Header */
+  .header { padding: 24px 32px; border-bottom: 1px solid #27272a; display: flex; align-items: center; gap: 16px; background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(8px); position: sticky; top: 0; z-index: 10; }
+  .header h1 { font-size: 16px; font-weight: 600; letter-spacing: 2px; color: #ffffff; text-transform: uppercase; }
+  .header span { font-size: 12px; color: #a1a1aa; font-weight: 400; }
+  
+  /* Grid & Cards */
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; padding: 32px; }
+  .stat-card { background: #09090b; border: 1px solid #27272a; border-radius: 8px; padding: 24px; transition: border-color 0.2s ease; }
+  .stat-card:hover { border-color: #3f3f46; }
+  .stat-card .label { font-size: 11px; color: #a1a1aa; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; font-weight: 500; }
+  .stat-card .value { font-size: 36px; font-weight: 500; color: #ffffff; letter-spacing: -1px; }
+  
+  /* Controls & Filters */
+  .controls { padding: 0 32px 24px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .filter-btn { padding: 6px 14px; border-radius: 6px; border: 1px solid #27272a; background: transparent; color: #a1a1aa; cursor: pointer; font-size: 13px; font-weight: 500; transition: all 0.2s ease; }
+  .filter-btn:hover { background: #18181b; color: #ffffff; border-color: #3f3f46; }
+  .filter-btn.active { background: #ffffff; border-color: #ffffff; color: #000000; }
+  .search { margin-left: auto; padding: 8px 16px; border-radius: 6px; border: 1px solid #27272a; background: #09090b; color: #ffffff; font-size: 13px; width: 280px; transition: border-color 0.2s ease; }
+  .search:focus { outline: none; border-color: #ffffff; }
+  .search::placeholder { color: #52525b; }
+  
+  /* Tables */
+  table { width: 100%; border-collapse: separate; border-spacing: 0; }
+  .table-wrap { margin: 0 32px 32px; background: #09090b; border: 1px solid #27272a; border-radius: 8px; overflow: hidden; }
+  thead { background: #09090b; }
+  th { padding: 14px 20px; text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: #71717a; font-weight: 500; border-bottom: 1px solid #27272a; }
+  td { padding: 16px 20px; font-size: 13px; font-weight: 400; border-bottom: 1px solid #18181b; vertical-align: middle; color: #d4d4d8; transition: background 0.2s; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #18181b; }
+  
+  /* Badges & Links */
+  .badge { display: inline-block; padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 500; border: 1px solid #27272a; background: #18181b; }
+  .badge.applied { color: #a1a1aa; }
+  .badge.interview { color: #10b981; border-color: rgba(16, 185, 129, 0.3); background: rgba(16, 185, 129, 0.1); }
+  .badge.rejected { color: #ef4444; border-color: rgba(239, 68, 68, 0.3); background: rgba(239, 68, 68, 0.1); }
+  .badge.offer { color: #f59e0b; border-color: rgba(245, 158, 11, 0.3); background: rgba(245, 158, 11, 0.1); }
+  .badge.viewed { color: #a855f7; border-color: rgba(168, 85, 247, 0.3); background: rgba(168, 85, 247, 0.1); }
+  
+  .platform { font-size: 11px; color: #a1a1aa; background: #18181b; padding: 4px 8px; border-radius: 4px; border: 1px solid #27272a; }
+  .job-link { color: #ffffff; text-decoration: none; font-weight: 500; transition: color 0.2s; }
+  .job-link:hover { color: #a1a1aa; }
+  select.status-select { background: transparent; border: none; color: inherit; font-size: 11px; cursor: pointer; outline: none; font-family: 'Inter', sans-serif; font-weight: 500; }
+  select.status-select option { background: #000000; color: #ffffff; }
+  .empty { text-align: center; padding: 60px; color: #52525b; font-size: 13px; }
+  
+  /* Buttons */
+  .refresh-btn { padding: 6px 14px; border-radius: 6px; border: 1px solid #27272a; background: #09090b; color: #ffffff; cursor: pointer; font-size: 12px; font-weight: 500; transition: all 0.2s ease; }
+  .refresh-btn:hover { background: #27272a; }
+  .primary-btn { background: #ffffff; color: #000000; border: none; border-radius: 6px; padding: 8px 20px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; }
+  .primary-btn:hover { background: #e4e4e7; transform: translateY(-1px); }
+  .primary-btn:active { transform: translateY(0); }
+  
+  /* File Upload */
+  .file-upload-wrapper { position: relative; overflow: hidden; display: inline-block; }
+  .file-upload-wrapper input[type=file] { position: absolute; left: 0; top: 0; opacity: 0; cursor: pointer; height: 100%; width: 100%; }
+  .file-upload-btn { background: #09090b; border: 1px dashed #3f3f46; border-radius: 6px; padding: 8px 16px; color: #a1a1aa; font-size: 12px; display: flex; align-items: center; gap: 8px; cursor: pointer; transition: all 0.2s ease; font-weight: 500; }
+  .file-upload-wrapper:hover .file-upload-btn { border-color: #ffffff; color: #ffffff; }
+  
+  /* Shared Containers */
+  .section-container { margin: 0 32px 24px; padding: 24px; background: #09090b; border: 1px solid #27272a; border-radius: 8px; transition: border-color 0.2s ease; }
+  .section-container:hover { border-color: #3f3f46; }
+  .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .section-title { font-size: 14px; font-weight: 600; color: #ffffff; margin: 0; letter-spacing: 0.5px; }
+  
+  /* Terminal Logs */
+  #console-logs { background: #000000; color: #a1a1aa; padding: 16px; height: 250px; overflow-y: auto; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 12px; line-height: 1.6; margin: 0; border: 1px solid #27272a; border-radius: 6px; }
+  
+  /* Scrollbars */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: #000000; }
+  ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Job Agent</h1>
+  <span id="last-updated">Loading...</span>
+  <a href="/logout" style="margin-left:auto; color: #a1a1aa; text-decoration: none; font-size: 12px; font-weight: 500; margin-right: 16px; transition: color 0.2s;">Logout</a>
+  <button class="refresh-btn" onclick="loadAll()">Refresh</button>
+</div>
+
+<div class="stats" id="stats-grid">
+  <div class="stat-card"><div class="label">Total Applied</div><div class="value" id="s-total">—</div></div>
+  <div class="stat-card"><div class="label">Today</div><div class="value" id="s-today">—</div></div>
+  <div class="stat-card"><div class="label">This Week</div><div class="value" id="s-week">—</div></div>
+  <div class="stat-card"><div class="label">Interviews</div><div class="value" id="s-interview">—</div></div>
+  <div class="stat-card"><div class="label">Offers</div><div class="value" id="s-offer">—</div></div>
+</div>
+
+<div class="controls">
+  <button class="filter-btn active" onclick="filterStatus('')">All</button>
+  <button class="filter-btn" onclick="filterStatus('applied')">Applied</button>
+  <button class="filter-btn" onclick="filterStatus('viewed')">Viewed</button>
+  <button class="filter-btn" onclick="filterStatus('interview')">Interview</button>
+  <button class="filter-btn" onclick="filterStatus('rejected')">Rejected</button>
+  <button class="filter-btn" onclick="filterStatus('offer')">Offer</button>
+  <input class="search" type="text" placeholder="Search company or title..." oninput="filterSearch(this.value)">
+</div>
+
+<div class="section-container">
+  <div class="section-header">
+    <div>
+      <h3 class="section-title">System Configuration</h3>
+      <p style="font-size: 13px; color: #a1a1aa; margin-top: 6px;">Upload your custom JSON files to tailor the agent.</p>
+    </div>
+  </div>
+  
+  <form id="uploadForm" onsubmit="uploadConfig(event)" style="display: flex; gap: 16px; align-items: center; flex-wrap: wrap;">
+    <div class="file-upload-wrapper">
+      <div class="file-upload-btn" id="resumeBtn">Upload Resume</div>
+      <input type="file" id="resumeFile" accept=".json" onchange="document.getElementById('resumeBtn').innerText = (this.files[0] ? this.files[0].name : 'UPLOAD RESUME')">
+    </div>
+    
+    <div class="file-upload-wrapper">
+      <div class="file-upload-btn" id="settingsBtn">Upload Settings</div>
+      <input type="file" id="settingsFile" accept=".json" onchange="document.getElementById('settingsBtn').innerText = (this.files[0] ? this.files[0].name : 'UPLOAD SETTINGS')">
+    </div>
+    
+    <button type="submit" class="primary-btn">Save</button>
+    <span id="uploadStatus" style="font-size: 12px; color: #ffffff; display: none;">Saved successfully</span>
+  </form>
+</div>
+
+<div class="section-container">
+  <div class="section-header">
+    <h3 class="section-title">Terminal Logs</h3>
+    <button class="refresh-btn" onclick="loadLogs()" style="padding: 6px 12px; font-size: 11px;">Refresh</button>
+  </div>
+  <pre id="console-logs">Loading logs...</pre>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Company</th>
+        <th>Job Title</th>
+        <th>Platform</th>
+        <th>Status</th>
+        <th>Applied</th>
+        <th>Notes</th>
+      </tr>
+    </thead>
+    <tbody id="jobs-table">
+      <tr><td colspan="7" class="empty">Loading applications...</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<script>
+let allApps = [];
+let currentStatus = '';
+
+// Security: Escape HTML to prevent Stored XSS
+function escapeHTML(str) {
+  if (str === null || str === undefined) return '';
+  return String(str).replace(/[&<>'"]/g, tag => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    "'": '&#39;',
+    '"': '&quot;'
+  }[tag] || tag));
+}
+
+async function loadAll() {
+  await loadStats();
+  await loadApps();
+  await loadLogs();
+  document.getElementById('last-updated').textContent = 'Updated ' + new Date().toLocaleTimeString();
+}
+
+async function loadLogs() {
+  try {
+    const r = await fetch('/api/logs', { credentials: 'include' });
+    if (!r.ok) return;
+    const data = await r.json();
+    const logEl = document.getElementById('console-logs');
+    logEl.textContent = data.logs;
+    logEl.scrollTop = logEl.scrollHeight;
+  } catch(e) {
+    console.error("Log error:", e);
+  }
+}
+
+async function loadStats() {
+  const r = await fetch('/api/stats', { credentials: 'include' });
+  if (!r.ok) {
+    if(r.status === 401) alert("Session expired. Please refresh the page and log in as admin.");
+    return;
+  }
+  const s = await r.json();
+  document.getElementById('s-total').textContent = s.total || 0;
+  document.getElementById('s-today').textContent = s.today || 0;
+  document.getElementById('s-week').textContent = s.this_week || 0;
+  document.getElementById('s-interview').textContent = s.by_status?.interview || 0;
+  document.getElementById('s-offer').textContent = s.by_status?.offer || 0;
+}
+
+async function loadApps() {
+  const url = currentStatus ? `/api/applications?status=${currentStatus}` : '/api/applications';
+  const r = await fetch(url, { credentials: 'include' });
+  if (!r.ok) return;
+  allApps = await r.json();
+  renderTable(allApps);
+}
+
+function renderTable(apps) {
+  const tbody = document.getElementById('jobs-table');
+  if (!apps.length) {
+    tbody.innerHTML = '<tr><td colspan="7" class="empty">No applications found</td></tr>';
+    return;
+  }
+  // Security: Use escapeHTML to prevent XSS from malicious database entries
+  tbody.innerHTML = apps.map((a, i) => `
+    <tr>
+      <td style="color:#475569">${a.id}</td>
+      <td><b>${escapeHTML(a.company)}</b></td>
+      <td><a class="job-link" href="${escapeHTML(a.job_url)}" target="_blank">${escapeHTML(a.job_title)}</a></td>
+      <td><span class="platform">${escapeHTML(a.platform)}</span></td>
+      <td>
+        <select class="status-select badge ${escapeHTML(a.status)}" onchange="updateStatus(${a.id}, this.value)">
+          ${['applied','viewed','interview','rejected','offer','withdrawn'].map(s =>
+            `<option value="${s}" ${s===a.status?'selected':''}>${s}</option>`
+          ).join('')}
+        </select>
+      </td>
+      <td style="color:#64748b;font-size:12px">${escapeHTML(a.applied_at?.slice(0,16))}</td>
+      <td style="color:#64748b;font-size:12px;max-width:200px;overflow:hidden;text-overflow:ellipsis" title="${escapeHTML(a.notes)}">${escapeHTML(a.notes)}</td>
+    </tr>
+  `).join('');
+}
+
+function filterStatus(status) {
+  currentStatus = status;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  loadApps();
+}
+
+function filterSearch(q) {
+  const filtered = allApps.filter(a =>
+    a.company.toLowerCase().includes(q.toLowerCase()) ||
+    a.job_title.toLowerCase().includes(q.toLowerCase())
+  );
+  renderTable(filtered);
+}
+
+async function updateStatus(id, status) {
+  await fetch('/api/update_status', {
+    method: 'POST',
+    credentials: 'include',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Requested-With': 'XMLHttpRequest' // Security: CSRF Mitigation
+    },
+    body: JSON.stringify({id, status})
+  });
+}
+
+async function uploadConfig(e) {
+  e.preventDefault();
+  const formData = new FormData();
+  const resume = document.getElementById('resumeFile').files[0];
+  const settings = document.getElementById('settingsFile').files[0];
+  
+  if (resume) formData.append('resume', resume);
+  if (settings) formData.append('settings', settings);
+  
+  if (!resume && !settings) return;
+  
+  try {
+    const r = await fetch('/api/upload_config', {
+      method: 'POST',
+      credentials: 'include',
+      headers: {
+        'X-Requested-With': 'XMLHttpRequest' // Security: CSRF Mitigation
+      },
+      body: formData
+    });
+    if (r.ok) {
+      const status = document.getElementById('uploadStatus');
+      status.style.display = 'inline';
+      setTimeout(() => status.style.display = 'none', 3000);
+      document.getElementById('uploadForm').reset();
+    }
+  } catch (error) {
+    console.error("Upload error:", error);
+  }
+}
+
+// Auto-refresh every 60 seconds
+loadAll();
+setInterval(loadAll, 60000);
+</script>
+</body>
+</html>
